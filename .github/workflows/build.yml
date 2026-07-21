@@ -3,6 +3,7 @@ name: Build Check
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -23,4 +24,13 @@ jobs:
       - name: Make run.sh executable
         run: chmod +x ./run.sh
       - name: Build with run.sh
-        run: ./run.sh build 
+        run: ./run.sh build
+      - name: Zip app bundle
+        run: |
+          cd build/Build/Products/Debug
+          ditto -c -k --keepParent OpenSuperWhisper.app OpenSuperWhisper.app.zip
+      - name: Upload app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenSuperWhisper-app
+          path: build/Build/Products/Debug/OpenSuperWhisper.app.zip
